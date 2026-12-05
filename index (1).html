@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diario de aprendizaje · Comportamiento del consumidor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--hoja:#ece7dc;--linea:#c6bda9;--tinta:#2b2b2b;--tinta2:#6e6a60;--kraft:#a88b63;
+  --hand:'Caveat',cursive;--body:'Work Sans',system-ui,sans-serif;--pw:540px;--ph:740px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{color:var(--tinta);font-family:var(--body);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#d8d6d0}
+#stage{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#scaler{transform-origin:center center}
+.book{position:relative;width:calc(var(--pw)*2);height:var(--ph);perspective:2600px;transition:transform .9s cubic-bezier(.645,.045,.355,1)}
+.book.closed-front{transform:translateX(calc(var(--pw)*-0.5))}
+.book.closed-back{transform:translateX(calc(var(--pw)*0.5))}
+.sheet{position:absolute;left:var(--pw);top:0;width:var(--pw);height:var(--ph);transform-style:preserve-3d;transform-origin:left center;transition:transform .9s cubic-bezier(.645,.045,.355,1);cursor:pointer}
+.sheet.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.speck{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .29  0 0 0 0 .2  0 0 0 -3.2 1.18'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='3' seed='3'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .33  0 0 0 0 .22  0 0 0 .18 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>")}
+.page{position:absolute;inset:0;overflow:hidden;background-color:var(--hoja);box-shadow:0 6px 18px rgba(0,0,0,.12)}
+.page.right{border-radius:2px 6px 6px 2px}.page.left{border-radius:6px 2px 2px 6px}
+.page::after{content:"";position:absolute;top:0;bottom:0;width:36px;pointer-events:none}
+.page.right::after{left:0;background:linear-gradient(90deg,rgba(0,0,0,.10),transparent)}
+.page.left::after{right:0;background:linear-gradient(270deg,rgba(0,0,0,.10),transparent)}
+.inner{position:absolute;inset:40px 46px 44px 56px}
+.page.left .inner{inset:40px 56px 44px 46px}
+.folio{position:absolute;bottom:18px;font-size:12px;color:var(--tinta2)}
+.page.right .folio{right:32px}.page.left .folio{left:32px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta2);margin-bottom:10px}
+h2{font-family:var(--hand);font-weight:700;font-size:38px;line-height:1.05;margin-bottom:12px}
+.lbl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta2);margin:16px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--linea)}
+.desc{font-size:14.5px;line-height:23px}
+ol.ideas{list-style:none;counter-reset:i}
+ol.ideas li{counter-increment:i;position:relative;padding:7px 0 7px 28px;border-bottom:1px solid var(--linea);font-size:14.5px;line-height:22px}
+ol.ideas li::before{content:counter(i);position:absolute;left:2px;top:4px;font-family:var(--hand);font-weight:700;font-size:22px;color:var(--tinta2)}
+.pend{color:var(--tinta2);font-style:italic}
+.lines .l{height:31px;border-bottom:1px solid var(--linea)}
+.toc a{display:flex;align-items:baseline;gap:10px;color:var(--tinta);text-decoration:none;font-size:14px;line-height:25px;cursor:pointer;border-bottom:1px solid var(--linea)}
+.toc a:hover .t{text-decoration:underline}
+.toc .n{width:26px;flex:none;color:var(--tinta2);font-size:13px}
+.toc .t{flex:1}.toc .p{color:var(--tinta2);font-size:13px}
+.toc .sec{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta2);margin:14px 0 2px}
+.name{font-family:var(--hand);font-weight:700;font-size:52px;line-height:1;margin:6px 0 18px}
+.quote{font-family:var(--hand);font-size:30px;line-height:1.15;margin-top:8px}
+.cover{position:absolute;inset:0;border-radius:3px 8px 8px 3px;overflow:hidden;background-color:var(--kraft);box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.cover.backc{border-radius:8px 3px 3px 8px}
+.cover .ct{position:absolute;left:60px;right:60px;top:110px;color:#2b2b2b}
+.cover .k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
+.cover h1{font-family:var(--hand);font-weight:700;font-size:62px;line-height:.95;margin:16px 0 18px}
+.cover .rule{height:1px;background:rgba(0,0,0,.3);margin:0 0 16px;width:120px}
+.cover p{font-size:14px;line-height:22px;opacity:.8}
+.cover .who{position:absolute;left:60px;bottom:56px;font-size:14px;opacity:.8}
+nav{position:relative;z-index:3;display:flex;align-items:center;gap:18px;padding:12px 0 16px}
+nav button{font-family:var(--body);font-size:13px;background:transparent;border:1px solid #9c978c;color:var(--tinta);border-radius:4px;padding:6px 14px;cursor:pointer}
+nav button:hover:not(:disabled){background:#fff}
+nav button:disabled{opacity:.35;cursor:default}
+#indicator{font-size:13px;color:var(--tinta2);min-width:120px;text-align:center}
+
+.sum{font-size:15px;line-height:23px;margin-bottom:4px}
+ul.ideas{list-style:none}
+ul.ideas li{position:relative;padding:6px 0 6px 22px;border-bottom:1px solid var(--linea);font-size:14.5px;line-height:21px}
+ul.ideas li::before{content:"—";position:absolute;left:0;top:6px;color:var(--tinta2)}
+.dg{margin:16px 0 4px;font-family:var(--hand);color:var(--tinta)}
+.bx{border:1.6px solid var(--tinta);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:5px 10px 4px;font-family:var(--hand);font-weight:700;font-size:21px;line-height:1.05;text-align:center;background:rgba(255,255,255,.28)}
+.bx small{display:block;font-weight:500;font-size:16px;color:var(--tinta2)}
+.flow{display:flex;align-items:center;flex-wrap:nowrap;gap:5px}
+.flow:not(.v) .bx{flex:1;font-size:19px;padding:6px 4px 5px}
+.flow .ar{font-size:24px;font-weight:700}
+.flow.plus .ar{visibility:hidden;width:2px}
+.flow.v{flex-direction:column;align-items:stretch;gap:0}
+.flow.v .ar{transform:rotate(90deg);text-align:center;line-height:20px}
+.flow.v .bx{font-size:18px}
+.cap{font-family:var(--hand);font-weight:700;font-size:22px;margin-bottom:6px;color:var(--tinta2)}
+.two{display:flex;align-items:stretch;gap:14px}
+.two .col{flex:1}
+.two .hd{font-family:var(--hand);font-weight:700;font-size:28px;border-bottom:1.6px solid var(--tinta);margin-bottom:6px}
+.two .col>div:not(.hd):not(.note):not(.flow):not(.kv){font-size:21px;line-height:27px}
+.two .col b{font-size:24px}
+.big-ar{font-family:var(--hand);font-size:44px;font-weight:700;align-self:center}
+.card{border:1.6px solid var(--tinta);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:8px 12px 10px}
+.kv{display:flex;justify-content:space-between;gap:8px;font-size:19px;line-height:28px;border-bottom:1px dashed var(--linea)}
+.note{font-size:18px;color:var(--tinta2);margin-top:8px;line-height:1.1}
+.steps{display:flex;flex-direction:column;gap:0;position:relative;padding-left:6px}
+.st{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;line-height:34px;position:relative}
+.sn{width:28px;height:28px;border:1.6px solid var(--tinta);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--hoja);z-index:1}
+.steps::before{content:"";position:absolute;left:20px;top:16px;bottom:16px;border-left:1.6px dashed var(--tinta2)}
+.steps.row{flex-direction:row;justify-content:space-between;padding:0}
+.steps.row::before{left:14px;right:14px;top:14px;bottom:auto;border-left:none;border-top:1.6px dashed var(--tinta2)}
+.steps.row .st{flex-direction:column;gap:2px;font-size:18px;line-height:20px}
+.scale{display:flex;justify-content:space-between;border-top:1.6px solid var(--tinta);margin:14px 4px 0;position:relative}
+.scale::after{content:"→";position:absolute;right:-14px;top:-16px;font-size:22px;font-weight:700}
+.scale div{position:relative;font-size:19px;font-weight:700;padding-top:10px;text-align:center;width:20%}
+.scale .tick{position:absolute;top:-6px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--tinta)}
+.scale div:last-child{text-decoration:underline}
+.bar{display:flex;height:46px;border:1.6px solid var(--tinta);border-radius:6px;overflow:hidden;font-weight:700}
+.bar .b1{background:var(--tinta);color:var(--hoja);display:flex;align-items:center;justify-content:center;font-size:24px}
+.bar .b2{flex:1;display:flex;align-items:center;padding:0 10px;font-size:18px;line-height:1}
+.legend{font-size:18px;color:var(--tinta2);margin-top:2px}
+.g2{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px;align-items:center}
+.gh{text-align:center;font-weight:700;font-size:22px;color:var(--tinta2)}
+.gr{font-weight:700;font-size:22px;color:var(--tinta2);padding-right:4px}
+.g2 .bx{padding:12px 8px}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tl{position:relative;padding-left:8px}
+.tl::before{content:"";position:absolute;left:14px;top:14px;bottom:14px;border-left:1.6px solid var(--tinta)}
+.tli{display:flex;align-items:center;gap:14px;font-size:22px;line-height:46px;color:var(--tinta);text-decoration:none;cursor:pointer}
+.tli .dot{width:14px;height:14px;border-radius:50%;background:var(--tinta);z-index:1}
+.tli b{width:90px;flex:none}
+.tli:hover span:last-child{text-decoration:underline}
+
+.by{font-size:12px;letter-spacing:.08em;color:var(--tinta2);margin:-6px 0 10px}
+.tlg{position:relative;padding:0 0 10px 30px}
+.tlg .dot{position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:var(--tinta)}
+.tlg b{display:block;font-family:var(--hand);font-size:22px;line-height:28px}
+.tlg .tli{display:block;font-family:var(--body);font-size:14px;line-height:22px;color:var(--tinta);text-decoration:none;cursor:pointer;padding-left:2px}
+.tlg .tli::before{content:"— ";color:var(--tinta2)}
+.tlg .tli:hover{text-decoration:underline}
+.tl::before{left:6px;top:10px;bottom:22px}
+.kv b{font-family:var(--hand)}
+</style>
+</head>
+<body>
+<div id="stage"><div id="scaler"></div></div>
+<nav>
+  <button id="prev" aria-label="Página anterior">← Anterior</button>
+  <span id="indicator"></span>
+  <button id="next" aria-label="Página siguiente">Siguiente →</button>
+</nav>
+
+<script>
+/* ---------- esquemas ---------- */
+const bx = (t, s) => `<div class="bx">${t}${s ? `<small>${s}</small>` : ''}</div>`;
+const flow = (arr, cls='') => `<div class="flow ${cls}">${arr.map((a,i)=>(i?'<span class="ar">→</span>':'')+bx(...[].concat(a))).join('')}</div>`;
+const steps = arr => `<div class="steps">${arr.map((a,i)=>`<div class="st"><span class="sn">${i+1}</span>${a}</div>`).join('')}</div>`;
+
+/* ---------- páginas ---------- */
+const entry = (eyebrow, titulo, resumen, esquema, bullets, by) => `<div class="inner">
+  <div class="eyebrow">${eyebrow}</div>
+  <h2>${titulo}</h2>${by ? `<div class="by">${by}</div>` : ''}
+  <p class="sum">${resumen}</p>
+  <div class="dg">${esquema}</div>
+  <div class="lbl">Mis aprendizajes</div>
+  <ul class="ideas">${bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+</div>`;
+
+const P = [];
+
+/* 0 — portada */
+P.push({cover:true, html:`<div class="cover speck">
+  <div class="ct">
+    <div class="k">Diario de aprendizaje</div>
+    <h1>Comportamiento del consumidor</h1>
+    <div class="rule"></div>
+    <p>4.º curso · 1.er cuatrimestre<br>Curso 2026–2027</p>
+  </div>
+  <div class="who">Rocío García · MACC / Comillas</div>
+</div>`});
+
+/* 1 — guarda */
+P.push({html:`<div class="inner">
+  <div class="eyebrow">Este diario es de</div>
+  <div class="name">Rocío García</div>
+  <p class="desc">Comportamiento del Consumidor<br>Prof. Laura Sierra<br>Grado en Gastronomía e Innovación Culinaria<br>MACC / Comillas</p>
+  <div class="lbl">Para qué es</div>
+  <p class="desc">Apuntar, tema a tema y taller a taller, lo que vimos y lo que aprendí.</p>
+  <div class="lbl">La frase del curso</div>
+  <p class="quote">"No consumimos solo productos. Consumimos experiencias, significados y emociones."</p>
+</div>`});
+
+/* 2 — índice */
+const TLX=[['T1','El poder invisible del marketing olfativo',11],['T1','El significado del color en otras culturas',12],['T2','Cocina con Mamá Max',13],['T2','Conflictos motivacionales',14],['T3','La disonancia cognitiva',15],['T3','Componentes de la actitud',16],['T4','¿Match? Somos lo que comemos',17],['T4','Autoimagen y productos ecológicos',18],['T5','La Navidad como ritual de consumo',19],['T5','La influencia de las redes sociales',20]];
+const row = (n,t,p) => `<a data-go="${p}"><span class="n">${n}</span><span class="t">${t}</span><span class="p">${p}</span></a>`;
+P.push({html:`<div class="inner">
+  <div class="eyebrow">Índice</div>
+  <div class="toc">
+    <div class="sec" style="margin-top:4px">Temas</div>
+    ${row('01','El consumidor y el consumo en la sociedad',3)}
+    ${row('02','El comportamiento del consumidor y el marketing',4)}
+    ${row('03','El proceso de decisión de compra',5)}
+    ${row('04','Percepción, aprendizaje y memoria',6)}
+    ${row('05','Necesidad, motivación y actitudes',7)}
+    ${row('06','Personalidad, valores y estilos de vida',8)}
+    ${row('07','Los grupos, la familia y la cultura',9)}
+    <div class="sec">Talleres</div>
+    ${row('—','Cómo funcionan',10)}
+    ${TLX.map(([n,t,p])=>row(n,t,p)).join('')}
+  </div>
+</div>`});
+
+/* 3 — T1 */
+P.push({html: entry('Tema 01','El consumidor y el consumo en la sociedad',
+  'El entorno ha pasado de ser cambiante a ser frágil, y eso cambia lo que necesita el consumidor.',
+  `<div class="two">
+     <div class="col"><div class="hd">VUCA</div>${['Volátil','Incierto','Complejo','Ambiguo'].map(w=>`<div><b>${w[0]}</b>${w.slice(1)}</div>`).join('')}</div>
+     <div class="big-ar">→</div>
+     <div class="col"><div class="hd">BANI</div>${['Frágil','Ansioso','No lineal','Incomprensible'].map(w=>`<div><b>${w[0]}</b>${w.slice(1)}</div>`).join('')}</div>
+   </div>`,[
+  'No basta con adaptarse al cambio, hay que entender cómo cambia el consumidor.',
+  'Cada reto social, como el envejecimiento o la sostenibilidad, es una oportunidad de negocio.',
+  'Con el design thinking se empieza por el usuario y no por la solución.'])});
+
+/* 4 — T2 */
+P.push({html: entry('Tema 02','El comportamiento del consumidor y el marketing',
+  'Qué es el comportamiento del consumidor y por qué es la base del marketing.',
+  `<div class="cap">Marketing =</div>${flow(['Comprender','Crear valor','Comunicar','Relación'])}`,[
+  'Estudia cómo elegimos, compramos, usamos y desechamos productos y servicios.',
+  'No compramos solo productos, compramos lo que significan para nosotros.',
+  'Se investiga para explicar (encuestas), entender (cualitativo) o predecir (modelos).'])});
+
+/* 5 — T3 */
+P.push({html: entry('Tema 03','El proceso de decisión de compra',
+  'Las cinco fases por las que pasamos al comprar y quién es de verdad el cliente.',
+  steps(['Reconozco un problema','Busco información','Comparo alternativas','Compro','Valoro la compra']),[
+  'El cliente compra y el consumidor usa. En delivery, la plataforma vende al restaurante y el restaurante al comensal.',
+  'Si la marca no está en el conjunto evocado, ni siquiera entra en la decisión.',
+  'El Value Proposition Canvas ordena lo que el cliente quiere conseguir (jobs), lo que le frena (pains) y lo que valora (gains).'])});
+
+/* 6 — T4 */
+P.push({html: entry('Tema 04','Percepción, aprendizaje y memoria',
+  'Cómo un estímulo acaba convirtiéndose en conocimiento.',
+  steps(['Estímulo','Atención','Percepción','Aprendizaje','Memoria']).replace('class="steps"','class="steps row"'),[
+  'Cada paso depende del anterior. Sin atención no hay percepción.',
+  'La atención se gana con contraste, color o repetición.',
+  'El significado de un color no es universal, se aprende y depende de la cultura.',
+  'Aprendemos por asociación, por recompensa, razonando y observando a otros.'])});
+
+/* 7 — T5 */
+P.push({html: entry('Tema 05','Necesidad, motivación y actitudes',
+  'De sentir una carencia a actuar, y cómo se forman las actitudes.',
+  `${flow(['Necesidad','Tensión','Motivación','Conducta'])}
+   <div class="cap" style="margin-top:14px">Actitud =</div>${flow([['Pensar','cognitivo'],['Sentir','afectivo'],['Hacer','conativo']],'plus')}`,[
+  'Necesidad, deseo y demanda no son lo mismo. La demanda depende de lo que te puedes permitir.',
+  'Lo que pienso, lo que siento y lo que hago no siempre van juntos.',
+  'Todo el marketing, del precio al etiquetado, busca mejorar la predisposición hacia la marca.'])});
+
+/* 8 — T6 */
+P.push({html: entry('Tema 06','Personalidad, valores y estilos de vida',
+  'El "yo" del consumidor y el puente entre las variables psicológicas y las sociales.',
+  `${flow([['Personalidad','rasgos'],['Valores','líneas rojas'],['Estilo de vida','cómo vivo']])}
+   <div class="cap" style="margin-top:14px">Estilo de vida = AIO</div>${flow([['Actividades','qué hago'],['Intereses','qué me importa'],['Opiniones','qué pienso']],'plus')}`,[
+  'La personalidad sale de lo genético, de lo que nos pasa y de cómo respondemos. En marketing se trabaja con rasgos, que sirven para segmentar.',
+  'Freud sirve para entender el porqué y la teoría de los rasgos para medir.',
+  'Elegimos marcas que encajan con cómo nos vemos o queremos que nos vean. Compartir una conducta no significa compartir valores.',
+  'Los productos son las piezas con las que construimos nuestro estilo de vida.'])});
+
+/* 8b — T7 */
+P.push({html: entry('Tema 07','Los grupos, la familia y la cultura',
+  'Cómo influyen los demás en lo que compramos, desde la familia hasta la cultura en la que crecemos.',
+  `<div class="cap">Los otros nos influyen de tres formas</div>${flow([['Informativa','saber más'],['Utilitaria','no equivocarme'],['De valor','pertenecer']],'plus')}`,[
+  'Somos seres sociales. Miramos lo que hacen los demás para saber qué hacer, y el miedo a ser el distinto empuja a la conformidad.',
+  'En un grupo hay distintas fuentes de poder, como el experto, el referente o quien da premios y castigos.',
+  'La familia es el grupo primario, y cada estilo de familia, del clásico al democrático o el permisivo, consume de forma distinta.',
+  'La cultura cambia las necesidades, los símbolos y la fidelidad. Hofstede la compara con dimensiones como el individualismo o la aversión a lo incierto.'])});
+
+/* 10 — talleres: portadilla */
+const TL = [
+  ['Taller 1 · Percepción y aprendizaje', [['El poder invisible del marketing olfativo',11],['El significado del color en otras culturas',12]]],
+  ['Taller 2 · Necesidades y motivaciones', [['Cocina con Mamá Max',13],['Conflictos motivacionales',14]]],
+  ['Taller 3 · Actitudes', [['La disonancia cognitiva',15],['Componentes de la actitud',16]]],
+  ['Taller 4 · El yo y los valores', [['¿Match? Somos lo que comemos',17],['Autoimagen y productos ecológicos',18]]],
+  ['Taller 5 · Cultura, rituales y líderes de opinión', [['La Navidad como ritual de consumo',19],['La influencia de las redes sociales',20]]],
+];
+P.push({html:`<div class="inner">
+  <div class="eyebrow">Segunda parte</div>
+  <h2>Los talleres</h2>
+  <p class="sum">Diez talleres, dos por cada tema. En parejas, 20–25 minutos para explicar una parte de la teoría con un juego, ejemplos reales y debate.</p>
+  <div class="dg"><div class="tl">
+    ${TL.map(([h,items])=>`<div class="tlg"><span class="dot"></span><b>${h}</b>${items.map(([t,p])=>`<a class="tli" data-go="${p}">${t}</a>`).join('')}</div>`).join('')}
+  </div></div>
+</div>`});
+
+const card = rows => `<div class="card">${rows.map(([k,v])=>`<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+
+/* 11 */
+P.push({html: entry('Taller 1 · Percepción y aprendizaje','El poder invisible del marketing olfativo',
+  'Un test a ciegas con tres botes de olores para ver qué marcas y recuerdos nos venían a la cabeza, y el caso de Dunkin\' Donuts en los autobuses de Seúl.',
+  `${flow(['Olfato','Sistema límbico','Emoción y memoria'])}
+   <div class="cap" style="margin-top:14px">Dunkin\' en Seúl</div>${flow([['+16 %','visitas a tienda'],['+29 %','ventas de café']],'plus')}`,[
+  'El olfato es el único sentido que va directo a las emociones. Primero sentimos y luego pensamos.',
+  'Un buen odotipo hace que reconozcas la marca con los ojos cerrados.',
+  'Activar impulsos de compra en espacios públicos sin que el consumidor elija abre un debate ético.'])});
+
+/* 12 */
+P.push({html: entry('Taller 1 · Percepción y aprendizaje','El significado del color en otras culturas',
+  'Cada pareja era la delegación de un país y decidía si aprobaba, cambiaba o vetaba el envase de una bebida energética nueva.',
+  card([['Rojo en China','fortuna'],['Blanco en China','luto'],['Verde en Emiratos','fe'],['Dorado en Emiratos','lujo']]),[
+  'El color funciona como un idioma no verbal y cambia de un país a otro.',
+  'Estandarizar el envase sale más barato, pero puede hacer fracasar un producto.',
+  'Marcas como Kit Kat o Fanta adaptan sus colores a cada mercado.'],'Consuelo Álvarez y Victoria Platas')});
+
+/* 13 */
+P.push({html: entry('Taller 2 · Necesidades y motivaciones','Cocina con Mamá Max',
+  'Explicamos las necesidades y los satisfactores de Max-Neef con ejemplos de gastronomía, y la clase jugó por equipos a nuestro minijuego.',
+  `<div class="cap">Satisfactores, de peor a mejor</div>
+   <div class="scale">${['Destructor','Pseudo','Inhibidor','Singular','Sinérgico'].map(s=>`<div><span class="tick"></span>${s}</div>`).join('')}</div>`,[
+  'Hay nueve necesidades universales. Lo que cambia de una cultura a otra son los satisfactores.',
+  'Cocinar para alguien es subsistencia, pero también afecto.',
+  'Explicar la teoría con un juego hace que la clase participe más y la recuerde mejor.'],'Nuestro taller · Rocío García y Jorge Saavedra')});
+
+/* 14 */
+P.push({html: entry('Taller 2 · Necesidades y motivaciones','Conflictos motivacionales',
+  'Partimos de situaciones del día a día, como elegir entre dos postres o llevar el coche al taller, para explicar los tres tipos de conflicto.',
+  card([['Atracción y evitación','quita lo malo'],['Atracción y atracción','te deja las dos'],['Evitación y evitación','el mal menor']]),[
+  'Atracción y evitación es querer algo que tiene una parte mala, como unas zapatillas carísimas.',
+  'Atracción y atracción es elegir entre dos cosas que te gustan igual.',
+  'En cada caso la marca responde distinto, y en el último se vende como el mal menor.'],'Ana Laura Pérez y Pepe González')});
+
+/* 15 */
+P.push({html: entry('Taller 3 · Actitudes','La disonancia cognitiva',
+  'Por equipos, puntuamos lo que nos importa comer sano, el bienestar animal y no desperdiciar, y después elegimos qué haríamos en situaciones del día a día.',
+  `<div class="cap">¿Qué explica lo que hacemos?</div>
+   <div class="bar"><div class="b1" style="width:28%">28 %</div><div class="b2">72 % cansancio, precio, tiempo, entorno</div></div>
+   <div class="legend">intención</div>`,[
+  'Antes de actuar pesan la actitud, lo que esperan los demás y si me veo capaz.',
+  'Reducimos la disonancia cambiando la conducta, cambiando lo que creemos o quitándole importancia.',
+  'Las marcas gestionan la disonancia que generan con transparencia y soluciones.'])});
+
+/* 16 */
+P.push({html: entry('Taller 3 · Actitudes','Componentes de la actitud',
+  'Repasamos los tres componentes de la actitud y analizamos anuncios para ver cuál trabajaba cada uno.',
+  flow([['Cognitivo','¿qué creo?'],['Afectivo','¿qué siento?'],['Conativo','¿qué haría?']],'plus'),[
+  'Lo cognitivo informa con datos sobre calidad, precio o eficacia.',
+  'Lo afectivo busca emociones como la alegría, la nostalgia o el orgullo.',
+  'Casi ningún anuncio usa un solo componente. Lo normal es combinar dos.'],'Ana Laura Pérez y Pepe González')});
+
+/* 17 */
+P.push({html: entry('Taller 4 · El yo y los valores','¿Match? Somos lo que comemos',
+  'Explicamos qué es un valor con Rokeach y Schwartz, y la clase jugó a adivinar si la nevera de cuatro personas encajaba con lo que decían valorar.',
+  flow([['Terminales','lo que quiero conseguir'],['Instrumentales','cómo me comporto']],'plus'),[
+  'Un valor es creer que algo es mejor que su opuesto, y guía lo que compramos aunque no nos demos cuenta.',
+  'Lo que decimos que valoramos no siempre está en la nevera. Sofía y Marta tenían casi la misma, pero solo Marta hacía match.',
+  'Las marcas no venden productos, venden valores. Coca-Cola vende felicidad.'],'Nuestro taller · Rocío García y Jorge Saavedra')});
+
+/* 18 */
+P.push({html: entry('Taller 4 · El yo y los valores','Autoimagen y productos ecológicos',
+  'Hicimos de directores de marketing de un distribuidor de productos ecológicos y segmentamos a sus clientes según cómo se ven.',
+  `<div class="g2">
+     <span></span><span class="gh">Real</span><span class="gh">Ideal</span>
+     <span class="gr">Yo</span>${bx('Soy así')}${bx('Quiero ser así')}
+     <span class="gr">Los demás</span>${bx('Así me ven')}${bx('Así quiero que me vean')}
+   </div>`,[
+  'Compramos por lo que hace el producto y por lo que dice de nosotros.',
+  'El principal motivo para comprar ecológico es la salud, no el planeta.',
+  'La autoimagen real sirve para fidelizar y la ideal para crecer.'],'Ramiro y Samuel')});
+
+/* 19 */
+P.push({html: entry('Taller 5 · Cultura, rituales y líderes de opinión','La Navidad como ritual de consumo',
+  'Buscamos qué partes de la Navidad son un ritual de consumo y comparamos cómo se celebra en otros países.',
+  `<div class="cap">Un ritual tiene cuatro elementos</div>
+   <div class="g4">${bx('Artefactos','el turrón')}${bx('Guion','las uvas a las 12')}${bx('Roles','quién cocina')}${bx('Audiencia','quién mira')}</div>`,[
+  'Lo sagrado es lo que apartamos de lo cotidiano. Pedir la cena a domicilio lo rompe.',
+  'La estructura es la misma en todas partes, pero el contenido cambia. En Japón la cena especial es un cubo de KFC.',
+  'Ninguna Navidad es la original, todas son mezclas.'],'Ginés Vivo y Teresa Suárez de Lezo')});
+
+/* 20 */
+P.push({html: entry('Taller 5 · Cultura, rituales y líderes de opinión','La influencia de las redes sociales',
+  'Vimos cómo se mueven en redes restaurantes como Lhardy o Panda Patisserie, y la diferencia entre influencers gastronómicos profesionalizados y no profesionalizados.',
+  flow([['Restaurante','compra visibilidad'],['Influencer','cobra por ella'],['Comensal','recibe la recomendación']]),[
+  'Un influencer profesionalizado tiene criterio y un contenido de calidad.',
+  'Las redes favorecen la compra impulsiva y crean expectativas que pueden decepcionar.',
+  'Hay que comer con los ojos, pero decidir con la cabeza.'],'Consuelo Álvarez y Victoria Platas')});
+
+/* contraportada */
+P.push({cover:true, html:`<div class="cover speck backc"></div>`});
+
+/* ---------- motor de páginas ---------- */
+const N = P.length;
+const folio = n => `<div class="folio">${n}</div>`;
+const pageHTML = (i, side) => P[i].cover ? P[i].html : `<div class="page speck ${side}">${P[i].html}${folio(i)}</div>`;
+
+const scaler = document.getElementById('scaler');
+let cur = 0, sheets = [], book;
+
+function build(){
+  scaler.innerHTML = '<div class="book" id="book"></div>';
+  book = document.getElementById('book');
+  for (let s=0; s<N/2; s++){
+    const el = document.createElement('div');
+    el.className = 'sheet';
+    el.innerHTML = `<div class="face front">${pageHTML(2*s,'right')}</div><div class="face back">${pageHTML(2*s+1,'left')}</div>`;
+    el.addEventListener('click', e => {
+      if (e.target.closest('[data-go]')) return;
+      el.classList.contains('flipped') ? go(cur-1) : go(cur+1);
+    });
+    book.appendChild(el); sheets.push(el);
+  }
+}
+const zfix = () => { const T=sheets.length; sheets.forEach((el,i)=>{ el.style.zIndex = i<cur ? i+1 : T-i; }); };
+function layout(animIdx){
+  const T = sheets.length;
+  sheets.forEach((el,i)=>el.classList.toggle('flipped', i<cur));
+  zfix();
+  if (animIdx!=null){ sheets[animIdx].style.zIndex = T+5; setTimeout(zfix,900); }
+  book.classList.toggle('closed-front', cur===0);
+  book.classList.toggle('closed-back', cur===T);
+}
+function go(t){
+  t = Math.max(0, Math.min(N/2, t));
+  if (t===cur) return;
+  const anim = Math.abs(t-cur)===1 ? (t>cur?cur:t) : null;
+  cur = t; layout(anim); nav();
+}
+const goPage = p => go(Math.floor((p+1)/2));
+function nav(){
+  document.getElementById('prev').disabled = cur===0;
+  document.getElementById('next').disabled = cur===N/2;
+  document.getElementById('indicator').textContent =
+    cur===0 ? 'Portada' : cur===N/2 ? 'Contraportada' : `Págs. ${2*cur-1}–${2*cur}`;
+}
+function fit(){
+  const st = document.getElementById('stage');
+  const s = Math.min((st.clientWidth-24)/1080, (st.clientHeight-16)/740, 1.25);
+  scaler.style.transform = `scale(${s})`;
+  scaler.style.width = '1080px'; scaler.style.height = '740px';
+}
+document.getElementById('prev').onclick = ()=>go(cur-1);
+document.getElementById('next').onclick = ()=>go(cur+1);
+document.addEventListener('keydown', e=>{ if(e.key==='ArrowRight')go(cur+1); if(e.key==='ArrowLeft')go(cur-1); });
+document.addEventListener('click', e=>{ const a=e.target.closest('[data-go]'); if(a){ e.stopPropagation(); goPage(+a.dataset.go); } }, true);
+let tx=null;
+document.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; }, {passive:true});
+document.addEventListener('touchend', e=>{ if(tx==null)return; const dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>40) go(cur+(dx<0?1:-1)); });
+window.addEventListener('resize', fit);
+build(); layout(); nav(); fit();
+</script>
+</body>
+</html>
