@@ -123,6 +123,10 @@ ul.ideas li::before{content:"—";position:absolute;left:0;top:6px;color:var(--t
 .tlg .tli:hover{text-decoration:underline}
 .tl::before{left:6px;top:10px;bottom:22px}
 .kv b{font-family:var(--hand)}
+.dg{margin:12px 0 4px}
+.lbl{margin:12px 0 5px}
+.uso{margin-top:10px;background:rgba(255,255,255,.35);border-left:2px solid var(--tinta);padding:6px 10px;font-size:13.5px;line-height:20px}
+.uso b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--tinta2);font-weight:500;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -140,14 +144,34 @@ const flow = (arr, cls='') => `<div class="flow ${cls}">${arr.map((a,i)=>(i?'<sp
 const steps = arr => `<div class="steps">${arr.map((a,i)=>`<div class="st"><span class="sn">${i+1}</span>${a}</div>`).join('')}</div>`;
 
 /* ---------- páginas ---------- */
-const entry = (eyebrow, titulo, resumen, esquema, bullets, by) => `<div class="inner">
+const USO = {
+  'El consumidor y el consumo en la sociedad':'En el delivery un cambio pequeño, como un día de lluvia o un partido, mueve mucho los pedidos. Es lo no lineal del mundo BANI, y es lo que intento medir en mi TFG.',
+  'El comportamiento del consumidor y el marketing':'En The Restaurant Data Company trabajo con datos de pedidos. Este tema me recuerda que detrás de cada pedido hay alguien que elige por algo más que el producto.',
+  'El proceso de decisión de compra':'En una app de delivery el conjunto evocado es lo que sale en la pantalla. Si un restaurante no aparece, ni entra en la decisión, y es algo que veo cada día en mis prácticas.',
+  'Percepción, aprendizaje y memoria':'En las apps de delivery la foto del plato es el primer estímulo, porque no puedes oler ni probar nada antes de pedir.',
+  'Necesidad, motivación y actitudes':'Pedir delivery después de un día largo, aunque piense que cocinar es mejor, es justo una actitud que no llega a la conducta.',
+  'Personalidad, valores y estilos de vida':'Los rasgos y los estilos de vida sirven para segmentar con datos y para diseñar cartas, que es lo que hago en Menu query.',
+  'Los grupos, la familia y la cultura':'En una app de delivery las valoraciones de otros clientes hacen de grupo de referencia y orientan la decisión.',
+  'El poder invisible del marketing olfativo':'En el delivery se pierde el olor del local, así que todo el peso recae en la vista y en la marca.',
+  'El significado del color en otras culturas':'Si una marca de delivery quiere salir a otro país, el color del logo y del envase también hay que adaptarlo.',
+  'Cocina con Mamá Max':'Diseñar un juego para explicar teoría me hizo pensar como en producto, en el usuario y en que la experiencia sea fácil.',
+  'Conflictos motivacionales':'En delivery me apetece pedir, pero me frena el precio del envío. Las promociones de envío gratis buscan quitar justo esa parte mala.',
+  'La disonancia cognitiva':'Que la intención solo explique el 28 % y el resto sean el cansancio, el tiempo o el precio es casi la idea de mi TFG sobre variables exógenas en la demanda de delivery. El ejemplo de clase era pedirse una hamburguesa un martes a las nueve y media.',
+  'Componentes de la actitud':'Si llevo las ventas o la comunicación de un producto, ahora sé que antes tengo que decidir si quiero informar, emocionar o hacer actuar.',
+  '¿Match? Somos lo que comemos':'Me recordó a The grocery report. Los tickets de casa dicen más de nuestros valores que lo que decimos.',
+  'Autoimagen y productos ecológicos':'Segmentar por cómo se ve el cliente, y no solo por edad o renta, es una idea que quiero llevar a cualquier producto en el que trabaje.',
+  'La Navidad como ritual de consumo':'Pedir la cena a domicilio rompe lo sagrado, y a la vez los festivos mueven la demanda, que es otra de las variables de mi TFG.',
+  'La influencia de las redes sociales':'Cuando un restaurante se hace viral se nota en sus pedidos. Ahora entiendo mejor por qué funciona y por qué a veces decepciona.'
+};
+const entry = (eyebrow, titulo, resumen, esquema, bullets, by) => `<div class="inner"><div class="fit">
   <div class="eyebrow">${eyebrow}</div>
   <h2>${titulo}</h2>${by ? `<div class="by">${by}</div>` : ''}
   <p class="sum">${resumen}</p>
   <div class="dg">${esquema}</div>
   <div class="lbl">Mis aprendizajes</div>
   <ul class="ideas">${bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
-</div>`;
+  ${USO[titulo] ? `<div class="uso"><b>Cómo lo uso</b>${USO[titulo]}</div>` : ''}
+</div></div>`;
 
 const P = [];
 
@@ -168,7 +192,7 @@ P.push({html:`<div class="inner">
   <div class="name">Rocío García</div>
   <p class="desc">Comportamiento del Consumidor<br>Prof. Laura Sierra<br>Grado en Gastronomía e Innovación Culinaria<br>MACC / Comillas</p>
   <div class="lbl">Para qué es</div>
-  <p class="desc">Apuntar, tema a tema y taller a taller, lo que vimos y lo que aprendí.</p>
+  <p class="desc">Apuntar, tema a tema y taller a taller, lo que vimos, lo que aprendí y cómo lo uso.</p>
   <div class="lbl">La frase del curso</div>
   <p class="quote">"No consumimos solo productos. Consumimos experiencias, significados y emociones."</p>
 </div>`});
@@ -190,6 +214,9 @@ P.push({html:`<div class="inner">
     <div class="sec">Talleres</div>
     ${row('—','Cómo funcionan',10)}
     ${TLX.map(([n,t,p])=>row(n,t,p)).join('')}
+    <div class="sec">Cierre</div>
+    ${row('—','Lo que me llevo en la mochila',21)}
+    ${row('—','Preguntas que me quedo',22)}
   </div>
 </div>`});
 
@@ -366,6 +393,44 @@ P.push({html: entry('Taller 5 · Cultura, rituales y líderes de opinión','La i
   'Las redes favorecen la compra impulsiva y crean expectativas que pueden decepcionar.',
   'Hay que comer con los ojos, pero decidir con la cabeza.'],'Consuelo Álvarez y Victoria Platas')});
 
+/* 21 — mochila */
+P.push({html:`<div class="inner"><div class="fit">
+  <div class="eyebrow">Cierre</div>
+  <h2>Lo que me llevo en la mochila</h2>
+  <p class="sum">Cómo he cambiado con la asignatura y qué me llevo a mi trabajo.</p>
+  <div class="dg">${flow([['Antes','un dato de pedidos'],['Ahora','los porqués de cada pedido']])}</div>
+  <div class="lbl">Cómo he cambiado</div>
+  <ul class="ideas">
+    <li>Antes veía al consumidor como un dato de pedidos. Ahora intento entender los porqués que hay detrás de cada uno.</li>
+    <li>Lo que la gente dice y lo que hace no siempre coincide, y los datos de comportamiento enseñan lo segundo.</li>
+    <li>Preparar dos talleres con Jorge me enseñó que explicar algo con un juego es la mejor forma de entenderlo.</li>
+  </ul>
+  <div class="lbl">Lo que voy a usar</div>
+  <ul class="ideas">
+    <li>En datos de delivery, el contexto de cada pedido, como el cansancio, el tiempo o los festivos, que es la base de mi TFG.</li>
+    <li>En producto, el proceso de decisión, el conjunto evocado y la segmentación por valores y estilos de vida.</li>
+  </ul>
+</div></div>`});
+
+/* 22 — preguntas */
+P.push({html:`<div class="inner"><div class="fit">
+  <div class="eyebrow">Cierre</div>
+  <h2>Preguntas que me quedo</h2>
+  <p class="sum">La profesora dijo que las preguntas también cuentan. Estas son las mías.</p>
+  <div class="lbl">Mis preguntas</div>
+  <ul class="ideas">
+    <li>¿Hasta dónde es ético el marketing olfativo o el de las redes, si actúan sin que el consumidor pueda elegir?</li>
+    <li>Cuando una marca reduce mi disonancia, ¿me ayuda o me manipula? Fue la pregunta final del taller de disonancia.</li>
+    <li>Si la intención explica tan poco de lo que hacemos, ¿se puede prever la demanda de delivery solo con datos de pedidos?</li>
+  </ul>
+  <div class="lbl">Evidencias</div>
+  <ul class="ideas">
+    <li>El ensayo "Comida de diseño", sobre cómo la industria diseña el sonido, la textura y la forma de los alimentos.</li>
+    <li>Los juegos de nuestros talleres, ¿Match? y Cocina con Mamá Max.</li>
+    <li>Los apuntes de los diez talleres.</li>
+  </ul>
+</div></div>`});
+
 /* contraportada */
 P.push({cover:true, html:`<div class="cover speck backc"></div>`});
 
@@ -427,7 +492,9 @@ let tx=null;
 document.addEventListener('touchstart', e=>{ tx=e.touches[0].clientX; }, {passive:true});
 document.addEventListener('touchend', e=>{ if(tx==null)return; const dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>40) go(cur+(dx<0?1:-1)); });
 window.addEventListener('resize', fit);
-build(); layout(); nav(); fit();
+function autofit(){ document.querySelectorAll('.inner').forEach(el=>{ const f=el.querySelector('.fit'); if(!f) return; let z=1; f.style.zoom=1; while(el.scrollHeight>el.clientHeight+1 && z>0.76){ z-=0.02; f.style.zoom=z; } }); }
+build(); layout(); nav(); fit(); autofit();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(autofit);
 </script>
 </body>
 </html>
